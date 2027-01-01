@@ -1,0 +1,454 @@
+{
+  "info": {
+    "name": "Assignment 3 - Recipes API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "recipeId",
+      "value": ""
+    },
+    {
+      "key": "stepId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "GET / (info)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.variant).to.eql(3); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
+      "name": "GET list + filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.every((r) => r.difficulty === 'easy')).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes?difficulty=EASY"
+      }
+    },
+    {
+      "name": "POST recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.name).to.eql('Plov'); });",
+              "pm.collectionVariables.set('recipeId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/recipes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Plov\",\n  \"cuisine\": \"Uzbek\",\n  \"difficulty\": \"medium\",\n  \"cookingTime\": 90\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.cookingTime).to.eql(120); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Plov\",\n  \"cuisine\": \"Uzbek\",\n  \"difficulty\": \"medium\",\n  \"cookingTime\": 120\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.cookingTime).to.eql(100); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cookingTime\": 100\n}"
+        }
+      }
+    },
+    {
+      "name": "POST step",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.position).to.eql(1); });",
+              "pm.collectionVariables.set('stepId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}/steps",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 1,\n  \"instruction\": \"Fry the meat\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET steps",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data).to.have.lengthOf(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}/steps"
+      }
+    },
+    {
+      "name": "GET recipe with steps",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data.steps[0].id).to.eql(pm.collectionVariables.get('stepId')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}"
+      }
+    },
+    {
+      "name": "DELETE step",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}/steps/{{stepId}}"
+      }
+    },
+    {
+      "name": "DELETE recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/recipes/{{recipeId}}"
+      }
+    },
+    {
+      "name": "GET similar meal (external API)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.data).to.have.all.keys('category', 'area', 'imageUrl'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/a1b2c3d4-0005-4000-8000-000000000005/similar"
+      }
+    },
+    {
+      "name": "ERROR 400 invalid JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/recipes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Broken\", "
+        }
+      }
+    },
+    {
+      "name": "ERROR 400 recipe validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/recipes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"difficulty\": \"impossible\",\n  \"cookingTime\": -5\n}"
+        }
+      }
+    },
+    {
+      "name": "ERROR 400 step validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/recipes/a1b2c3d4-0001-4000-8000-000000000001/steps",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "ERROR 404 unknown id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/00000000-0000-4000-8000-000000000000"
+      }
+    },
+    {
+      "name": "ERROR 404 invalid UUID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/123"
+      }
+    },
+    {
+      "name": "ERROR 404 steps of missing recipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recipes/00000000-0000-4000-8000-000000000000/steps"
+      }
+    },
+    {
+      "name": "ERROR 405 method not allowed",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 405', () => pm.response.to.have.status(405));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(405); });",
+              "pm.test('Allow header', () => pm.response.to.have.header('Allow'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/recipes"
+      }
+    },
+    {
+      "name": "ERROR 404 unknown path",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test('body', () => { const json = pm.response.json(); pm.expect(json.error.status).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/unknown"
+      }
+    }
+  ]
+}
